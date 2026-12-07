@@ -16,7 +16,7 @@
   .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 12px; }
   .tabs button { padding: 12px 4px; border: 2px solid #cbd5e1; background: #fff; border-radius: 10px; font-size: 15px; font-weight: 600; color: #475467; }
   .tabs button.on { border-color: #1d4ed8; background: #1d4ed8; color: #fff; }
-  label { display: block; font-size: 13px; color: #667085; margin: 8px 0 4px; }
+  label { display: block; font-size: 13px; color: #667085; margin: 10px 0 4px; }
   input { width: 100%; padding: 11px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 16px; }
   .btn { width: 100%; padding: 14px; border: 0; border-radius: 10px; font-size: 17px; font-weight: 600; margin-top: 10px; }
   .btn-main { background: #1d4ed8; color: #fff; }
@@ -26,18 +26,19 @@
   .row { display: flex; gap: 8px; }
   .row input { flex: 1; }
   .row button { width: auto; margin-top: 0; padding: 0 16px; }
+  .check { display: flex; align-items: center; gap: 8px; margin-top: 12px; font-size: 15px; color: #344054; }
+  .check input { width: 20px; height: 20px; }
   #reader { width: 100%; border-radius: 10px; overflow: hidden; }
   .msg { padding: 12px; border-radius: 10px; margin-bottom: 12px; font-weight: 500; white-space: pre-line; }
   .msg.ok { background: #dcfce7; color: #166534; }
   .msg.warn { background: #fef3c7; color: #92400e; }
   .msg.err { background: #fee2e2; color: #991b1b; }
   .msg.info { background: #dbeafe; color: #1e3a8a; }
-  .item { border: 1px solid #e4e7ec; border-radius: 10px; padding: 10px 12px; margin-top: 8px; }
-  .item.sel { border: 2px solid #1d4ed8; background: #eff6ff; }
-  .item b { font-size: 16px; }
-  .item small { display: block; color: #667085; margin-top: 2px; }
-  .hidden { display: none !important; }
+  .ma { font-size: 20px; font-weight: 700; letter-spacing: .5px; }
   .muted { color: #667085; font-size: 13px; }
+  .info div { padding: 3px 0; }
+  .hist div { padding: 6px 0; border-bottom: 1px solid #f0f2f5; font-size: 14px; }
+  .hidden { display: none !important; }
 </style>
 </head>
 <body>
@@ -47,13 +48,13 @@
 </header>
 
 <main>
-  <!-- Cài đặt: lưu trên máy, chỉ nhập 1 lần -->
+  <!-- Cài đặt: lưu trên máy, nhập 1 lần -->
   <div id="caiDat" class="card hidden">
     <b>Cài đặt máy này</b>
-    <label>Tên người thao tác</label>
-    <input id="inNguoi" placeholder="VD: Tuấn - máy cắt 2">
+    <label>Tên người thao tác (VD: Phương - máy 9)</label>
+    <input id="inNguoi">
     <label>Mã truy cập (hỏi IT)</label>
-    <input id="inKey" type="password" placeholder="Mã truy cập">
+    <input id="inKey" type="password">
     <button class="btn btn-main" id="btnLuu">Lưu</button>
   </div>
 
@@ -67,58 +68,65 @@
     <div id="thongBao"></div>
 
     <div class="card">
+      <div id="oXe"><label>Xe / chuyến (nhập trước khi quét)</label><input id="inXe" placeholder="VD: 51C-123.45"></div>
       <div id="reader" class="hidden"></div>
       <button class="btn btn-main" id="btnQuet">📷 Quét tem</button>
       <button class="btn btn-sub hidden" id="btnTat">Tắt camera</button>
       <label>Hoặc nhập mã tay</label>
       <div class="row">
-        <input id="inMa" placeholder="Số lệnh hoặc mã tem" autocomplete="off">
+        <input id="inMa" placeholder="Mã trên tem" autocomplete="off">
         <button class="btn btn-sub" id="btnTim">Tìm</button>
       </div>
+      <label class="check" id="oLienTuc"><input type="checkbox" id="cbLienTuc"> Quét liên tục, tự xác nhận (dùng khi bốc nhiều kiện)</label>
     </div>
 
-    <!-- Danh sách lệnh tìm được -->
-    <div id="ketQua" class="card hidden">
-      <div id="ghiChu" class="muted"></div>
-      <input id="inLoc" class="hidden" placeholder="Lọc theo số lệnh / khách hàng / mặt hàng" style="margin-top:8px">
-      <div id="dsLenh"></div>
+    <!-- Bước Cắt: nhập thông tin kiện mới -->
+    <div id="formCat" class="card hidden">
+      <div class="muted">Kiện mới</div>
+      <div class="ma" id="fcMa"></div>
+      <div class="muted" id="fcMaHang"></div>
+      <label>Số ram đã cắt *</label>
+      <input id="inSl" type="number" inputmode="decimal" style="font-size:22px">
+      <button class="btn btn-ok" id="btnXnCat">✅ Xác nhận cắt xong</button>
+      <button class="btn btn-sub" id="btnHuyCat">Huỷ</button>
     </div>
 
-    <!-- Xác nhận -->
-    <div id="xacNhan" class="card hidden">
-      <b id="xnTieuDe"></b>
-      <div id="xnChiTiet" class="muted"></div>
-      <div id="oSL"><label>Số lượng thực cắt (ram)</label><input id="inSL" type="number" inputmode="decimal"></div>
-      <div id="oXe"><label>Xe / chuyến</label><input id="inXe" placeholder="VD: 51C-123.45"></div>
-      <button class="btn btn-ok" id="btnXacNhan">✅ Xác nhận</button>
-      <button class="btn btn-sub" id="btnHuy">Huỷ</button>
+    <!-- Bước Lên xe / Giao: xem kiện và xác nhận -->
+    <div id="formKien" class="card hidden">
+      <div class="ma" id="fkMa"></div>
+      <div class="info" id="fkInfo"></div>
+      <button class="btn btn-ok" id="btnXnKien">✅ Xác nhận</button>
+      <button class="btn btn-sub" id="btnHuyKien">Huỷ</button>
+    </div>
+
+    <div id="lichSu" class="card hidden">
+      <b id="lsTieuDe"></b>
+      <div class="hist" id="lsDs"></div>
     </div>
   </div>
 </main>
 
 <script>
 // ====== CHỈ CẦN SỬA DÒNG NÀY: dán link /exec của Apps Script ======
-const API = 'https://script.google.com/macros/s/AKfycbyHlPfqZ3ocBOm9DbwrdpFhGPX1rexTs62lLuzm-oSTetQzgDa8SYu84j7bpx1_eRLA/exec';
+const API = 'https://script.google.com/macros/s/DAN_LINK_EXEC_VAO_DAY/exec';
 // ===================================================================
 
 const TEN_BUOC = { cat: 'Cắt', len: 'Lên xe', giao: 'Giao' };
 const $ = id => document.getElementById(id);
-
 const luu = {
   get: k => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } },
   set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} }
 };
 
 let mode = luu.get('mode') || 'cat';
-let maQuet = '';      // nội dung QR gốc vừa quét
-let dsHienTai = [];   // danh sách lệnh đang hiện
-let lenhChon = null;  // lệnh đang xác nhận
+let maQuet = '';
 let camera = null;
 let dangGui = false;
+const lichSu = { cat: [], len: [], giao: [] };
 
 // ---------- Gọi Apps Script ----------
 async function goi(params) {
-  const q = new URLSearchParams(Object.assign({ key: luu.get('key') }, params));
+  const q = new URLSearchParams(Object.assign({ key: luu.get('key'), nguoi: luu.get('nguoi') }, params));
   const res = await fetch(API + '?' + q.toString());
   if (!res.ok) throw new Error('HTTP ' + res.status);
   return res.json();
@@ -126,24 +134,29 @@ async function goi(params) {
 
 // ---------- Giao diện ----------
 function thongBao(text, loai) {
-  $('thongBao').innerHTML = text ? '<div class="msg ' + (loai || 'info') + '"></div>' : '';
-  if (text) $('thongBao').firstChild.textContent = text;
+  const box = $('thongBao');
+  box.innerHTML = '';
+  if (!text) return;
+  const d = document.createElement('div');
+  d.className = 'msg ' + (loai || 'info');
+  d.textContent = text;
+  box.appendChild(d);
+}
+
+function anForm() {
+  $('formCat').classList.add('hidden');
+  $('formKien').classList.add('hidden');
 }
 
 function chonMode(m) {
   mode = m;
   luu.set('mode', m);
   document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.mode === m));
-  anKetQua();
-  thongBao('Đang ở bước: ' + TEN_BUOC[m] + '. Quét tem để bắt đầu.', 'info');
-}
-
-function anKetQua() {
-  $('ketQua').classList.add('hidden');
-  $('xacNhan').classList.add('hidden');
-  $('inLoc').value = '';
-  dsHienTai = [];
-  lenhChon = null;
+  $('oXe').classList.toggle('hidden', m !== 'len');
+  $('oLienTuc').classList.toggle('hidden', m === 'cat');
+  anForm();
+  veLichSu();
+  thongBao('Bước: ' + TEN_BUOC[m] + (m === 'len' ? '. Nhập xe/chuyến rồi quét từng kiện.' : '. Quét tem kiện để bắt đầu.'), 'info');
 }
 
 function hienCaiDat(bat) {
@@ -153,105 +166,122 @@ function hienCaiDat(bat) {
   $('inKey').value = luu.get('key');
 }
 
-function capNhatTen() {
-  $('tenNguoi').textContent = luu.get('nguoi') || 'Cài đặt';
+function capNhatTen() { $('tenNguoi').textContent = luu.get('nguoi') || 'Cài đặt'; }
+
+function themLichSu(text) {
+  lichSu[mode].unshift(new Date().toTimeString().slice(0, 5) + '  ' + text.replace(/^✅\s*/, ''));
+  veLichSu();
 }
 
-function veDanhSach(list) {
-  const box = $('dsLenh');
-  box.innerHTML = '';
-  list.forEach(it => {
-    const d = document.createElement('div');
-    d.className = 'item';
-    const b = document.createElement('b');
-    b.textContent = 'Lệnh ' + it.lenh + ' — ' + it.kh;
-    const s = document.createElement('small');
-    s.textContent = [it.hang, it.don ? 'Đơn ' + it.don : '', it.sl !== '' ? 'SL ' + it.sl : ''].filter(Boolean).join(' · ');
-    d.append(b, s);
-    d.onclick = () => moXacNhan(it, d);
-    box.appendChild(d);
-  });
-  if (!list.length) box.innerHTML = '<p class="muted">Không có lệnh phù hợp.</p>';
+function veLichSu() {
+  const ds = lichSu[mode];
+  $('lichSu').classList.toggle('hidden', !ds.length);
+  $('lsTieuDe').textContent = 'Đã ' + TEN_BUOC[mode].toLowerCase() + ' trong phiên này: ' + ds.length + ' kiện';
+  $('lsDs').innerHTML = '';
+  ds.slice(0, 20).forEach(t => { const d = document.createElement('div'); d.textContent = t; $('lsDs').appendChild(d); });
 }
 
-function moXacNhan(it, el) {
-  lenhChon = it;
-  document.querySelectorAll('.item').forEach(x => x.classList.remove('sel'));
-  if (el) el.classList.add('sel');
-  $('xnTieuDe').textContent = TEN_BUOC[mode] + ': Lệnh ' + it.lenh;
-  $('xnChiTiet').textContent = it.kh + (it.hang ? ' · ' + it.hang : '');
-  $('oSL').classList.toggle('hidden', mode !== 'cat');
-  $('oXe').classList.toggle('hidden', mode !== 'len');
-  $('inSL').value = it.sl !== '' && it.sl != null ? it.sl : '';
-  $('inXe').value = luu.get('xe');
-  $('xacNhan').classList.remove('hidden');
-  $('xacNhan').scrollIntoView({ behavior: 'smooth' });
+function canCaiDat() {
+  if (!luu.get('key') || !luu.get('nguoi')) { hienCaiDat(true); return true; }
+  return false;
 }
 
-// ---------- Tìm lệnh ----------
+// ---------- Tìm kiện ----------
 async function tim(ma) {
   ma = String(ma || '').trim();
-  if (!ma) return;
-  if (!luu.get('key') || !luu.get('nguoi')) { hienCaiDat(true); return; }
+  if (!ma || canCaiDat()) return;
+  if (mode === 'len' && !$('inXe').value.trim()) { thongBao('Nhập xe / chuyến trước khi quét.', 'warn'); return; }
   maQuet = ma;
-  anKetQua();
-  thongBao('Đang tìm: ' + ma + ' …', 'info');
+  anForm();
+  thongBao('Đang kiểm tra: ' + ma + ' …', 'info');
   try {
     const r = await goi({ action: 'tim', ma: ma, mode: mode });
-    if (r.ok === false && r.msg) { thongBao(r.msg, 'err'); return; }
-    if (!r.list || !r.list.length) {
-      thongBao(r.msg || 'Không tìm thấy', r.msg && r.msg.startsWith('⚠️') ? 'warn' : 'err');
+    if (!r.ok) { thongBao(r.msg, r.msg && r.msg.startsWith('⚠️') ? 'warn' : 'err'); return tiepTuc(); }
+
+    if (mode === 'cat') {
+      thongBao('Kiện mới — nhập số ram rồi xác nhận.', 'info');
+      $('fcMa').textContent = r.ma;
+      $('fcMaHang').textContent = r.maHang ? 'Mã hàng: ' + r.maHang : '';
+      $('inSl').value = luu.get('sl') || '25';
+      $('formCat').classList.remove('hidden');
+      $('formCat').scrollIntoView({ behavior: 'smooth' });
       return;
     }
-    dsHienTai = r.list;
-    $('ketQua').classList.remove('hidden');
-    if (r.tuDo) {
-      thongBao('Tem này chưa gắn với lệnh nào.\nChọn đúng lệnh vừa cắt — tem sẽ được gắn vào lệnh đó.', 'warn');
-      $('ghiChu').textContent = 'Các lệnh chưa cắt (' + r.list.length + '):';
-      $('inLoc').classList.remove('hidden');
-    } else {
-      thongBao('Tìm thấy ' + r.list.length + ' lệnh.', 'ok');
-      $('ghiChu').textContent = 'Chọn lệnh để xác nhận:';
-      $('inLoc').classList.add('hidden');
-    }
-    veDanhSach(r.list);
-    if (!r.tuDo && r.list.length === 1) moXacNhan(r.list[0], $('dsLenh').firstChild);
+
+    const k = r.kien;
+    if ($('cbLienTuc').checked) return xacNhanKien();
+    $('fkMa').textContent = 'Kiện ' + k.ma;
+    $('fkInfo').innerHTML = '';
+    [
+      ['Khách hàng', k.kh], ['Quy cách', k.qc], ['Số lượng', k.sl + ' ram'],
+      ['Cắt lúc', k.tgCat + ' — ' + k.nguoi], ['Xe', k.xe], ['Lên xe lúc', k.tgLen]
+    ].forEach(([a, b]) => {
+      if (!b || b === ' ram') return;
+      const d = document.createElement('div');
+      d.textContent = a + ': ' + b;
+      $('fkInfo').appendChild(d);
+    });
+    $('formKien').classList.remove('hidden');
+    $('formKien').scrollIntoView({ behavior: 'smooth' });
   } catch (e) {
     thongBao('Lỗi kết nối: ' + e.message + '\nKiểm tra mạng rồi thử lại.', 'err');
   }
 }
 
 // ---------- Xác nhận ----------
-async function xacNhan() {
-  if (!lenhChon || dangGui) return;
-  const sl = $('inSL').value.trim();
-  const xe = $('inXe').value.trim();
-  if (mode === 'cat' && sl === '') { alertNhe('Nhập số lượng thực cắt'); return; }
-  if (mode === 'len' && !xe) { alertNhe('Nhập xe / chuyến'); return; }
+async function gui(params) {
+  if (dangGui) return null;
   dangGui = true;
-  $('btnXacNhan').disabled = true;
+  document.querySelectorAll('.btn-ok').forEach(b => b.disabled = true);
   try {
-    const r = await goi({
-      action: 'xacnhan', row: lenhChon.row, mode: mode,
-      sl: sl, nguoi: luu.get('nguoi'), xe: xe, ma: maQuet
-    });
-    if (xe) luu.set('xe', xe);
-    thongBao(r.msg, r.ok ? 'ok' : 'warn');
-    if (r.ok) { anKetQua(); $('inMa').value = ''; if (navigator.vibrate) navigator.vibrate(120); }
+    return await goi(Object.assign({ action: 'xacnhan', mode: mode, ma: maQuet }, params));
   } catch (e) {
-    thongBao('Lỗi kết nối khi ghi: ' + e.message + '\nKiểm tra lại trên sheet trước khi bấm lại.', 'err');
+    thongBao('Lỗi kết nối khi ghi: ' + e.message + '\nKiểm tra trên sheet trước khi quét lại.', 'err');
+    return null;
   } finally {
     dangGui = false;
-    $('btnXacNhan').disabled = false;
+    document.querySelectorAll('.btn-ok').forEach(b => b.disabled = false);
   }
 }
 
-function alertNhe(t) { thongBao(t, 'warn'); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+async function xacNhanCat() {
+  const sl = $('inSl').value.trim();
+  if (!sl || !(Number(sl.replace(',', '.')) > 0)) { thongBao('Nhập số ram đã cắt', 'warn'); return; }
+  const r = await gui({ sl: sl });
+  if (!r) return;
+  thongBao(r.msg, r.ok ? 'ok' : 'warn');
+  if (r.ok) {
+    luu.set('sl', sl);
+    themLichSu(r.msg);
+    anForm(); $('inMa').value = '';
+    if (navigator.vibrate) navigator.vibrate(120);
+  }
+}
+
+async function xacNhanKien() {
+  const xe = $('inXe').value.trim();
+  const r = await gui({ xe: mode === 'len' ? xe : '' });
+  if (!r) return;
+  thongBao(r.msg, r.ok ? 'ok' : 'warn');
+  if (r.ok) {
+    if (xe) luu.set('xe', xe);
+    themLichSu(r.msg);
+    anForm(); $('inMa').value = '';
+    if (navigator.vibrate) navigator.vibrate(120);
+  }
+  tiepTuc();
+}
+
+// Quét liên tục: tự mở lại camera sau mỗi lần quét
+function tiepTuc() {
+  if (mode !== 'cat' && $('cbLienTuc').checked) setTimeout(batCamera, 1200);
+}
 
 // ---------- Camera ----------
 async function batCamera() {
-  if (!luu.get('key') || !luu.get('nguoi')) { hienCaiDat(true); return; }
-  anKetQua();
+  if (canCaiDat()) return;
+  if (camera && camera.isScanning) return;
+  anForm();
   $('reader').classList.remove('hidden');
   $('btnQuet').classList.add('hidden');
   $('btnTat').classList.remove('hidden');
@@ -260,11 +290,16 @@ async function batCamera() {
     await camera.start(
       { facingMode: 'environment' },
       { fps: 10, qrbox: { width: 240, height: 240 } },
-      async text => { await tatCamera(); if (navigator.vibrate) navigator.vibrate(80); $('inMa').value = text; tim(text); }
+      async text => {
+        await tatCamera();
+        if (navigator.vibrate) navigator.vibrate(80);
+        $('inMa').value = text;
+        tim(text);
+      }
     );
   } catch (e) {
     await tatCamera();
-    thongBao('Không mở được camera: ' + e + '\nHãy cho phép trang dùng camera trong cài đặt trình duyệt.', 'err');
+    thongBao('Không mở được camera: ' + e + '\nMở trang bằng Safari/Chrome và cho phép dùng camera.', 'err');
   }
 }
 
@@ -278,11 +313,15 @@ async function tatCamera() {
 // ---------- Gắn sự kiện ----------
 document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { tatCamera(); chonMode(b.dataset.mode); });
 $('btnQuet').onclick = batCamera;
-$('btnTat').onclick = tatCamera;
+$('btnTat').onclick = () => { $('cbLienTuc').checked = false; luu.set('lienTuc', ''); tatCamera(); };
 $('btnTim').onclick = () => tim($('inMa').value);
 $('inMa').onkeydown = e => { if (e.key === 'Enter') tim($('inMa').value); };
-$('btnXacNhan').onclick = xacNhan;
-$('btnHuy').onclick = () => { $('xacNhan').classList.add('hidden'); lenhChon = null; document.querySelectorAll('.item').forEach(x => x.classList.remove('sel')); };
+$('btnXnCat').onclick = xacNhanCat;
+$('btnHuyCat').onclick = anForm;
+$('btnXnKien').onclick = xacNhanKien;
+$('btnHuyKien').onclick = anForm;
+$('inXe').onchange = () => luu.set('xe', $('inXe').value.trim());
+$('cbLienTuc').onchange = () => luu.set('lienTuc', $('cbLienTuc').checked ? '1' : '');
 $('btnCaiDat').onclick = () => hienCaiDat($('caiDat').classList.contains('hidden'));
 $('btnLuu').onclick = () => {
   const n = $('inNguoi').value.trim(), k = $('inKey').value.trim();
@@ -290,11 +329,9 @@ $('btnLuu').onclick = () => {
   luu.set('nguoi', n); luu.set('key', k);
   capNhatTen(); hienCaiDat(false);
 };
-$('inLoc').oninput = () => {
-  const q = $('inLoc').value.toLowerCase().trim();
-  veDanhSach(dsHienTai.filter(it => (it.lenh + ' ' + it.kh + ' ' + it.hang + ' ' + it.don).toLowerCase().includes(q)));
-};
 
+$('inXe').value = luu.get('xe');
+$('cbLienTuc').checked = !!luu.get('lienTuc');
 capNhatTen();
 chonMode(mode);
 if (!luu.get('key') || !luu.get('nguoi')) hienCaiDat(true);
